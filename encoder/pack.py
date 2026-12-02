@@ -95,7 +95,7 @@ def pack(checkpoint, output):
     with TemporaryDirectory(prefix=".bytehinge-", dir=output.parent) as temporary:
         staging = Path(temporary) / "archive"
         staging.mkdir()
-        binary = staging / (PROFILE + ".wh")
+        binary = staging / (PROFILE + ".bh")
         with binary.open("wb") as dest:
             for layer in range(64):
                 for role, packet in packets(*(checkpoint.scales(layer, role) for role in ROLES)):

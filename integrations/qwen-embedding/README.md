@@ -1,6 +1,6 @@
 # ByteHinge BF16 embedding rows for Qwen
 
-BLACKFURY Exact v1.0.6 stores Qwen's BF16 token embedding table in GPU memory and reconstructs the selected rows during lookup. On the Qwen3.8-27B NVFP4 checkpoint, this saved **709,889,536 bytes (677 MiB)** after including the directory. Its loader verified every byte of all 248,320 rows on the GPU. This optional integration operates on token embeddings. The original ByteHinge v1 scale archive and its activation measurements are documented [at the package root](../../README.md).
+I integrated this codec into BLACKFURY Exact v1.0.6 to keep Qwen's BF16 token-embedding table in GPU memory and restore each requested row during lookup. On the Qwen3.8-27B NVFP4 checkpoint it saved **709,889,536 bytes (677 MiB)** including the row directory. The loader verified every byte of all 248,320 rows on the GPU. The FFN archive and its activation times belong to a separate test. [Standalone archive measurements](../../README.md)
 
 | v1.0.6 measured table | Value |
 | --- | ---: |
@@ -51,11 +51,11 @@ Pass valid in-range token IDs, 16-byte aligned row buffers and distinct input/ou
 
 ## Source and notices
 
-[Maharajahu](https://github.com/Maharajahu) created ByteHinge for BLACKFURY. `bf105_embedding.cu` is a byte-for-byte copy of the CUDA source in the BLACKFURY Exact v1.0.6 integration. All five kernels above come from that file. It also includes `bh_embed_hot_short`, `bh_embed_hot_long` and `bh_embed_hot_restore` for an experimental layout with an uncompressed prefix of 8,192 rows. The published measurements and the test above cover the release's adaptive layout (mode 2). The hot-prefix layout belongs to mode 3.
+I wrote this codec for BLACKFURY. `bf105_embedding.cu` is a byte-for-byte copy of the CUDA source used in the BLACKFURY Exact v1.0.6 integration. It contains the five kernels above and three entry points for an experimental layout with an uncompressed prefix of 8,192 rows. The released configuration used the adaptive layout (mode 2). The test above covers that configuration.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | Original CUDA source | `61dd5193469ff303388e1659278f8bd7335dcbd9603ac7115bd81393b2857e7f` |
 | CUDA image used by the released embedding component | `44011dd6f4ab00c55895eb4f5c2abcce0b46ad5d9b02b042808ee55a211528d9` |
 
-`test_embedding.cu` is the synthetic component test prepared with this package. It uses the CUDA runtime headers and links the locally installed CUDA runtime. The kernel file carries no separate license header. See the [package provenance and third-party notices](../../PROVENANCE.md) and [BLACKFURY contributor credits](https://github.com/Maharajahu/qwen3.8-27b-nvfp4-blackfury-exact-tensorfold/blob/08eb132f56d9c40ffb9b8303dd5e631712e657da/CREDITS.md) for the source and tool attribution.
+`test_embedding.cu` is the synthetic component test prepared with this package. It uses the CUDA runtime headers and links the locally installed CUDA runtime. The kernel file carries no separate license header. See the [package provenance and third-party notices](../../PROVENANCE.md) and [BLACKFURY contributor credits](https://github.com/Maharajahu/qwen3.8-27b-nvfp4-blackfury-exact-tensorfold/blob/fd810b2e094d2a0a727c604b7ec4b42496775473/CREDITS.md) for the source and tool attribution.

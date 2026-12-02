@@ -1,0 +1,40 @@
+{
+  "shipping_blackfury_version": "1.0.6",
+  "shipping_executable_sha256": "688363ede68abc059566fd0ebcbbd56d6590a32911765b8ae498438c12e4f7f1",
+  "image_evidence": {
+    "down": {
+      "shipping_image_sha256": "7aeb5a39913ca6e9b4c29a7473a996ab91ad113cf5342632eb038877c1eb5600",
+      "historical_operator_image_sha256": "7aeb5a39913ca6e9b4c29a7473a996ab91ad113cf5342632eb038877c1eb5600",
+      "byte_identical_images": true,
+      "shipping_image_offset_in_executable": 62611912,
+      "shipping_image_bytes": 6504
+    },
+    "down_code": {
+      "shipping_image_sha256": "c034c575aa5a4fc61f302d8d1bf5fc31f1ce2e57a1f396b4f7d37ac551055f7d",
+      "historical_operator_image_sha256": "c034c575aa5a4fc61f302d8d1bf5fc31f1ce2e57a1f396b4f7d37ac551055f7d",
+      "byte_identical_images": true,
+      "shipping_image_offset_in_executable": 62432888,
+      "shipping_image_bytes": 75504
+    },
+    "range_check": {
+      "shipping_image_sha256": "0a213f141214e55ba9aedd8510cd0493242fe5268c686ecd0ad8259cfd67b9af",
+      "historical_operator_image_sha256": "0a213f141214e55ba9aedd8510cd0493242fe5268c686ecd0ad8259cfd67b9af",
+      "byte_identical_images": true,
+      "shipping_image_offset_in_executable": 56613384,
+      "shipping_image_bytes": 178728
+    },
+    "gate_up": {
+      "shipping_image_sha256": "90c48d42f7c47e97ab4d958cba539ab95f8fc1551ff650325cb0a32a26f2db1a",
+      "historical_operator_image_sha256": "90c48d42f7c47e97ab4d958cba539ab95f8fc1551ff650325cb0a32a26f2db1a",
+      "byte_identical_images": true,
+      "shipping_image_offset_in_executable": 62602160,
+      "shipping_image_bytes": 9704
+    }
+  },
+  "published_sources_sha256": {
+    "gate_up_alias.cu": "6218f3f8d085cf6a34fb86ebd57ccea3cd208fd2bac744d2a0ff3f0957aee9e2",
+    "down_scale_codec.cu": "2a975df8416306e54f7dcb262974003d525da4222278c2ac0f045eb8d3fd9c0c",
+    "down_code_order.cu": "1e9ed9a3823ff7d4c01aa3d69870d95d4e067853b1c322fd05de581b3ea70d07",
+    "validate_scales.cu": "837b1973840822833f88942aeb6849a870d5ea05033b9025596e50c1f3532ede"
+  }
+}

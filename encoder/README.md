@@ -1,6 +1,6 @@
 # Encode the Qwen FFN scale archive
 
-The CPU encoder reads the gate, up and down scale tensors in each of the 64 layers of the [pinned NVIDIA Qwen3.8-27B-NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/tree/482ca0f3832238542f8f5295dde86b5f22711d80). Supply your own copy of that checkpoint. The encoder opens the shards read-only and validates the checkpoint index before packing.
+I use this CPU encoder to pack the gate, up and down scale tensors from each of Qwen's 64 layers. Supply a local copy of the pinned checkpoint. The encoder opens the shards read-only and checks the index before packing. [NVIDIA Qwen3.8-27B NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/tree/482ca0f3832238542f8f5295dde86b5f22711d80)
 
 Run the following from the repository root on a little-endian host with Python 3.11 or 3.12. Specify a new output directory.
 
@@ -10,7 +10,7 @@ python encoder/test_encoder.py
 python encoder/pack.py /path/to/Qwen3.8-27B-NVFP4 ./archive
 ```
 
-`archive/compact-320-tail4.wh` contains the packed scale data. Its companion `.json` indexes the byte offsets, lengths and SHA-256 hashes of all 192 banks. The encoder checks the finished archive against the reference before publishing the two files together.
+`archive/compact-320-tail4.bh` contains the packed scale data. Its companion `.json` lists the byte offset, length and SHA-256 of each bank. The encoder checks the finished archive against the reference before writing the output directory. Existing archives with the reference hash work under any filename.
 
 | Field | Reproduction target |
 |---|---|

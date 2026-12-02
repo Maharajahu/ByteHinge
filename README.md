@@ -1,35 +1,42 @@
-# ByteHinge v1
+# ByteHinge
 
-ByteHinge compresses the feed-forward scale banks used by BLACKFURY Exact with NVIDIA's Qwen3.8-27B NVFP4 checkpoint. Its CUDA activator restores 192 banks into the layout used by inference. The checkpoint and its four-bit weight codes stay unchanged.
+I built ByteHinge to reduce how much VRAM Qwen uses on my RTX 5090 while preserving the exact values the kernels consume. I first worked on the feed-forward network (FFN) scales in NVIDIA's Qwen3.8-27B NVFP4 checkpoint, then integrated the scale storage and a separate token-embedding codec into BLACKFURY Exact on TensorFold.
 
-On one RTX 5090, the 1,020 MiB of source scale bytes fit in a 500 MiB device archive. With the archive already in VRAM and the destination prepared, the first GPU activation took a median **0.971 ms** across ten fresh processes. The GPU reconstructed all 192 banks exactly.
+| Where I use it | What changes | Result on Qwen3.8-27B NVFP4 |
+|---|---|---|
+| Standalone FFN archive | Pack the scales for 64 layers and restore them on the GPU before inference | 1,020 MiB of raw scales fit in a 500 MiB device archive. All 192 restored banks matched byte for byte. |
+| FFN scales during inference | Reuse the space already allocated for GATE, UP and eligible DOWN scale banks | 128 GATE/UP and 51 DOWN banks shared storage in BLACKFURY Exact v1.0.6. The other 13 DOWN banks retained their original format. |
+| Token embeddings during inference | Keep each BF16 row packed until a token lookup needs it | The table went from 2,425 to 1,748 MiB including its directory. All 248,320 rows matched the checkpoint byte for byte. |
 
-## Using the source
+The **500 MiB** is the size of an archive. The **677 MiB** is memory saved on a separate tensor while the model runs. The FFN storage counters describe copies avoided inside the engine. Each figure has its own baseline.
 
-1. Obtain the pinned [Qwen3.8-27B NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/tree/482ca0f3832238542f8f5295dde86b5f22711d80) separately. Its safetensors index has SHA-256 `7aa103a2582b7d26631988de33dea19e8a308ee9c239e8e14feb374af30905e2`.
-2. Follow the [encoder instructions](encoder/README.md) to build `compact-320-tail4.wh` and its JSON index from the local checkpoint.
-3. Build the [CUDA activator](cuda/README.md) and verify the reconstructed banks on an RTX 5090. The historical archive's SHA-256 is `db5620e2e08852a882947b625151ef8911c248708aadb8fa562e641d759259d6`.
+## Run the standalone archive
 
-The release check regenerated the full archive from the checkpoint, including the original offsets, lengths and hashes of all 192 banks. A fresh build with CUDA 13.3.73 restored all 192 native outputs and preserved both output guards. The first activation in that verification took 0.969 ms and the median of four subsequent activations was 0.944 ms. [Rebuild receipt](cuda/validation.json)
+1. Obtain the pinned [NVIDIA Qwen3.8-27B NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/tree/482ca0f3832238542f8f5295dde86b5f22711d80).
+2. Build the archive and its bank index from your local checkpoint. [Encoder instructions](encoder/README.md)
+3. Compile the SM120a CUDA activator and compare each restored bank with its reference hash. [Build and verify on the GPU](cuda/README.md)
 
-The later [Qwen BF16 embedding integration](integrations/qwen-embedding/README.md) packs token-embedding rows on the BLACKFURY Exact v1.0.6 runtime. Its 677 MiB saving concerns a different tensor and was measured separately.
+For the release check I rebuilt the 524,281,636-byte archive and reproduced the offsets, lengths and hashes of all 192 banks. A fresh CUDA 13.3.73 build restored them all and left both output guards intact. [Rebuild receipt](cuda/validation.json)
 
-## Activation measurements
+## FFN activation time
 
-These figures describe the original `compact-320-tail4` qualification. The comparison used the earlier 500 MiB `cdf-control` activator on the same checkpoint and GPU.
+I timed the first activation on one RTX 5090 with the archive already in VRAM and the destination ready. Both activators used a 500 MiB archive on the same checkpoint. Each entry below is a median.
 
-| Stage | Previous activator | ByteHinge v1 | Repeats |
+| Stage | Earlier activator (`cdf-control`) | ByteHinge (`compact-320-tail4`) | Samples |
 |---|---:|---:|---:|
-| First GPU activation in a fresh process | 1.497 ms | 0.971 ms | 10 per profile |
-| First host call through GPU completion, without measurement events | 1.488 ms | 0.970 ms | 5 per profile |
+| First GPU activation in a fresh process | 1.497 ms | 0.971 ms | 10 per configuration |
+| First host call through GPU completion | 1.488 ms | 0.970 ms | 5 per configuration |
 | Repeated GPU activation | 1.444 ms | 0.942 ms | 62 pairs |
 
-The median upload took **80.24 ms**. Preparing the directory and kernel arguments took another **0.502 ms**. The first-activation range was 0.964–0.998 ms once those steps completed. These timings cover scale restoration only. End-to-end model loading, prefill and decode have separate clocks.
+Uploading the archive took 80.24 ms. Preparing its directory and kernel arguments took another 0.502 ms. While the archive and destination coexisted they occupied 1,284 MiB. Releasing the archive left 784 MiB for the native layout. In the separate release rebuild, the first GPU activation took 0.969 ms and the next four had a median of 0.944 ms. [Qualification data](results/qualification.json) · [First-activation samples](results/first-activation.csv) · [Repeated pairs](results/warm-pairs.csv)
 
-The archive and restoration destination coexist during activation. Their measured joint allocation was **1,284 MiB**. Releasing the source left **784 MiB** resident for the native layout. The archive file itself is 524,281,636 bytes.
+## BLACKFURY Exact integrations
 
-The verification compared all 192 banks before and after releasing the source and identified a deliberately corrupted bank. A separate launch-binding test exercised short source and destination buffers, overlap and misalignment. [Qualification record](results/qualification.json) · [First-activation samples](results/first-activation.csv) · [Repeated pairs](results/warm-pairs.csv)
+- **FFN scales.** I reused existing device allocations when prefill and decode required different layouts for the same bank. In the v1.0.6 run, the GATE/UP and DOWN counters reported 510 MiB and 203.2 MiB of duplicate storage avoided, respectively. The engine also needs working memory when it switches layouts, so those counters alone do not measure total free VRAM. [FFN integration](integrations/qwen-ffn/README.md)
+- **BF16 embeddings.** The loader chooses a compact exponent representation for each row and preserves the full BF16 word for exceptions. The GPU reconstructs the selected rows during lookup. The pinned checkpoint and its NVFP4 weight codes stay unchanged. [Embedding format and GPU test](integrations/qwen-embedding/README.md)
 
-## Source and attribution
+I developed ByteHinge for BLACKFURY. TensorFold supplies the inference platform used by the engine integrations. [Source provenance and attribution](PROVENANCE.md)
 
-I developed ByteHinge for BLACKFURY. This release packages the `tail4_3072_bank` CUDA activation path, its checkpoint encoder, and their verification material. The release was qualified on a single RTX 5090 with a 24-warp launch. The [source provenance](PROVENANCE.md) identifies the original project, checkpoint and historical measurement records.
+## License
+
+I release my ByteHinge code under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Maharajahu. [Attribution and notices](NOTICE)
