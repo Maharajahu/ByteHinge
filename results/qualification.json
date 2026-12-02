@@ -1,0 +1,216 @@
+{
+  "project": "ByteHinge",
+  "version": "v1",
+  "scope": "Single full FFN scale-bank activation on RTX 5090. Source resident, bindings prepared. Cold is first launch in a fresh process and CUDA context. No LLM decoding or prefill timed.",
+  "profile": "compact-320-tail4",
+  "kernel": "tail4_3072_bank",
+  "warps": 24,
+  "archive_sha256": "db5620e2e08852a882947b625151ef8911c248708aadb8fa562e641d759259d6",
+  "cubin_sha256": "69188c09d6341d8e19381142bed9ec57530e78ad0e13a22fc5ab6a0fad109d84",
+  "checkpoint_index_sha256": "7aa103a2582b7d26631988de33dea19e8a308ee9c239e8e14feb374af30905e2",
+  "archive_file_bytes": 524281636,
+  "source_request_bytes": 524286464,
+  "headroom_inside_500_MiB_bytes": 1536,
+  "physical_gpu_bytes": {
+    "archive": 524288000,
+    "joint": 1346371584,
+    "after_source_release": 822083584
+  },
+  "native_data_bytes": 820264960,
+  "warm_matched_gpu": {
+    "control": {
+      "count": 62,
+      "minimum_ms": 1.4023840427398682,
+      "median_ms": 1.4444079995155334,
+      "p95_ms": 1.4600800275802612,
+      "maximum_ms": 1.469103991985321,
+      "below_1_ms": 0
+    },
+    "candidate": {
+      "count": 62,
+      "minimum_ms": 0.9363199770450592,
+      "median_ms": 0.9417439997196198,
+      "p95_ms": 0.9456160068511963,
+      "maximum_ms": 0.9479359984397888,
+      "below_1_ms": 62
+    },
+    "median_latency_reduction_pct": 34.8006934304235,
+    "strict_pair_wins": 62
+  },
+  "ordinary_repeated_gpu": {
+    "count": 62,
+    "minimum_ms": 0.9394559860229492,
+    "median_ms": 0.943807989358902,
+    "p95_ms": 0.9547839760780334,
+    "maximum_ms": 0.9971839785575867,
+    "below_1_ms": 62
+  },
+  "first_gpu_cuda": {
+    "control": {
+      "count": 10,
+      "minimum_ms": 1.480191946029663,
+      "median_ms": 1.496944010257721,
+      "p95_ms": 1.5115840435028076,
+      "maximum_ms": 1.5115840435028076,
+      "below_1_ms": 0
+    },
+    "candidate": {
+      "count": 10,
+      "minimum_ms": 0.9635840058326721,
+      "median_ms": 0.9710400104522705,
+      "p95_ms": 0.9984319806098938,
+      "maximum_ms": 0.9984319806098938,
+      "below_1_ms": 10
+    },
+    "median_latency_reduction_pct": 35.131841685575694
+  },
+  "first_host_with_gpu_events": {
+    "control": {
+      "count": 10,
+      "minimum_ms": 1.5049,
+      "median_ms": 1.5241500000000001,
+      "p95_ms": 1.5435,
+      "maximum_ms": 1.5435,
+      "below_1_ms": 0
+    },
+    "candidate": {
+      "count": 10,
+      "minimum_ms": 0.9883,
+      "median_ms": 0.99895,
+      "p95_ms": 1.0242,
+      "maximum_ms": 1.0242,
+      "below_1_ms": 5
+    },
+    "median_latency_reduction_pct": 34.45855066758522
+  },
+  "first_host_without_gpu_events": {
+    "control": {
+      "count": 5,
+      "minimum_ms": 1.4857,
+      "median_ms": 1.4875,
+      "p95_ms": 1.5081,
+      "maximum_ms": 1.5081,
+      "below_1_ms": 0
+    },
+    "candidate": {
+      "count": 5,
+      "minimum_ms": 0.9666,
+      "median_ms": 0.9704,
+      "p95_ms": 0.9729,
+      "maximum_ms": 0.9729,
+      "below_1_ms": 5
+    },
+    "median_latency_reduction_pct": 34.76302521008403
+  },
+  "candidate_host_archive_upload_ms": {
+    "count": 10,
+    "minimum_ms": 73.9631,
+    "median_ms": 80.2426,
+    "p95_ms": 86.4302,
+    "maximum_ms": 86.4302,
+    "below_1_ms": 0
+  },
+  "candidate_host_bind_ms": {
+    "count": 10,
+    "minimum_ms": 0.4425,
+    "median_ms": 0.50195,
+    "p95_ms": 1.1518,
+    "maximum_ms": 1.1518,
+    "below_1_ms": 9
+  },
+  "accuracy": {
+    "first": 192,
+    "control": 192,
+    "after_source_release": 192
+  },
+  "planted_error": [
+    "0.down"
+  ],
+  "invalid_bindings_rejected": [
+    "short_source",
+    "short_destination",
+    "overlap",
+    "misaligned"
+  ],
+  "protected_original_hashes_compared": 14,
+  "nsight": {
+    "first_activation": [
+      {
+        "kernel": "tail4_3072_bank",
+        "duration_ms": 0.922767
+      }
+    ],
+    "memcpy_records": 0,
+    "memset_records": 0
+  },
+  "inputs": [
+    "suffix-qualified-a",
+    "suffix-qualified-b",
+    "fresh-processes",
+    "fresh-alternating",
+    "fresh-direct-host",
+    "winner-first.sqlite",
+    "finalists"
+  ],
+  "candidate_screens": {
+    "compact-320-tail4": {
+      "best": "tail4_3072_bank/24",
+      "candidate_ms": 0.9378400146961212,
+      "control_ms": 1.4717280268669128,
+      "allocated_MiB": 500.0,
+      "screen_valid": 70,
+      "screen_invalid": 0,
+      "exact": true
+    },
+    "compact-680-tail4": {
+      "best": "tail4_3072_bank/20",
+      "candidate_ms": 0.9740319848060608,
+      "control_ms": 1.4501599669456482,
+      "allocated_MiB": 500.0,
+      "screen_valid": 15,
+      "screen_invalid": 0,
+      "exact": true
+    },
+    "compact-256-tail2": {
+      "best": "tail2_1792_layer/14",
+      "candidate_ms": 0.9567039906978607,
+      "control_ms": 1.4833759665489197,
+      "allocated_MiB": 500.0,
+      "screen_valid": 45,
+      "screen_invalid": 0,
+      "exact": true
+    },
+    "compact-160-tail1": {
+      "best": "tail1_1792_bank/16",
+      "candidate_ms": 1.2211039662361145,
+      "control_ms": 1.4355839490890503,
+      "allocated_MiB": 500.0,
+      "screen_valid": 27,
+      "screen_invalid": 0,
+      "exact": true
+    }
+  },
+  "matched_finalists_vs_recommended": {
+    "compact-256-tail2": {
+      "control_median_ms": 0.9423840045928955,
+      "candidate_median_ms": 0.9530079960823059,
+      "pairs": 31,
+      "candidate_wins": 0,
+      "native_banks_exact": 192
+    },
+    "compact-680-tail4": {
+      "control_median_ms": 0.9435039758682251,
+      "candidate_median_ms": 0.9722720086574554,
+      "pairs": 31,
+      "candidate_wins": 0,
+      "native_banks_exact": 192
+    },
+    "compact-160-tail1": {
+      "control_median_ms": 0.9374719858169556,
+      "candidate_median_ms": 1.2244960069656372,
+      "pairs": 31,
+      "candidate_wins": 0,
+      "native_banks_exact": 192
+    }
+  }
+}

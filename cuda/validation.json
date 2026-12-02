@@ -1,0 +1,27 @@
+{
+  "run_utc": "2026-12-02T22:27:36Z",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "driver": "617.42",
+  "platform": "Windows x64",
+  "nvcc": "13.3.73",
+  "sm": "120a",
+  "archive_sha256": "db5620e2e08852a882947b625151ef8911c248708aadb8fa562e641d759259d6",
+  "cubin_sha256": "3b83b9df5e5dfda2c7f3b785dd35ad1ac1ff7f759cf6373cd670f0d544ce973e",
+  "native_bank_manifest_sha256": "0e994fd0e5786e288580cc63596dd0208eeb9273e0d6f5fe0e90890dd2279a38",
+  "output_guards": "Verified 256 untouched bytes before and after the native output arena",
+  "measurement": {
+    "banks_verified": 192,
+    "archive_bytes": 524281636,
+    "native_bytes": 820264960,
+    "setup_copy_and_init_ms": 81.82610000949353,
+    "first_activation_ms": 0.9690880179405212,
+    "repeated_median_ms": 0.9435839951038361,
+    "gpu_activation_ms": [
+      0.9690880179405212,
+      0.9431999921798706,
+      0.9439679980278015,
+      0.9463359713554382,
+      0.9422720074653625
+    ]
+  }
+}
