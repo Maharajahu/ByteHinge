@@ -12,6 +12,11 @@
 
 [Encoder](encoder/README.md) · [SHA-256 checksums](https://github.com/Maharajahu/ByteHinge/releases/download/v1.1.0/SHA256SUMS.txt) · [Source provenance](PROVENANCE.md)
 
+[![Follow @dandumt23 on X](https://img.shields.io/badge/Follow_%40dandumt23-111111?style=for-the-badge&logo=x&logoColor=white)](https://x.com/dandumt23)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dumitrescup)
+
+[Follow @dandumt23 on X](https://x.com/dandumt23) · [Buy Me a Coffee](https://buymeacoffee.com/dumitrescup)
+
 I built ByteHinge to fit more of NVIDIA's Qwen3.8-27B NVFP4 working data in GPU memory without changing the exact values the kernels consume. It packs FFN scales and BF16 token embeddings; it does not change the checkpoint's NVFP4 weight codes.
 
 ## Results at a glance
