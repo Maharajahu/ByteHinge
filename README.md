@@ -1,16 +1,32 @@
 # ByteHinge
 
-I built ByteHinge to reduce how much VRAM Qwen uses on my RTX 5090 while preserving the exact values the kernels consume. I first worked on the feed-forward network (FFN) scales in NVIDIA's Qwen3.8-27B NVFP4 checkpoint, then integrated the scale storage and a separate token-embedding codec into BLACKFURY Exact on TensorFold.
+**Lossless GPU storage for local inference. Built on BLACKFURY with an RTX 5090.**
 
-| Where I use it | What changes | Result on Qwen3.8-27B NVFP4 |
+[![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Maharajahu/ByteHinge/releases/tag/v1.1.0)
+[![Download SM120a](https://img.shields.io/badge/Download-SM120a-2563eb?style=for-the-badge&logo=nvidia&logoColor=white)](https://github.com/Maharajahu/ByteHinge/releases/download/v1.1.0/bytehinge-v1.1.0-sm120a.zip)
+[![Build & verify](https://img.shields.io/badge/Build_%26_Verify-CUDA-374151?style=for-the-badge)](cuda/README.md)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks-RTX_5090-374151?style=for-the-badge)](#ffn-activation-time)
+[![License Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-374151?style=for-the-badge)](LICENSE)
+
+[Encoder](encoder/README.md) · [SHA-256 checksums](https://github.com/Maharajahu/ByteHinge/releases/download/v1.1.0/SHA256SUMS.txt) · [Raw benchmark data](results/qualification.json) · [Source provenance](PROVENANCE.md)
+
+I built ByteHinge to fit more of NVIDIA's Qwen3.8-27B NVFP4 working data in GPU memory without changing the exact values the kernels consume. It packs FFN scales and BF16 token embeddings; it does not change the checkpoint's NVFP4 weight codes.
+
+## Results at a glance
+
+| Use case | What changes | Result on Qwen3.8-27B NVFP4 |
 |---|---|---|
-| Standalone FFN archive | Pack the scales for 64 layers and restore them on the GPU before inference | 1,020 MiB of raw scales fit in a 500 MiB device archive. All 192 restored banks matched byte for byte. |
-| FFN scales during inference | Reuse the space already allocated for GATE, UP and eligible DOWN scale banks | 128 GATE/UP and 51 DOWN banks shared storage in BLACKFURY Exact v1.0.6. The other 13 DOWN banks retained their original format. |
-| Token embeddings during inference | Keep each BF16 row packed until a token lookup needs it | The table went from 2,425 to 1,748 MiB including its directory. All 248,320 rows matched the checkpoint byte for byte. |
+| **Standalone FFN archive** | Pack scales for 64 layers and restore them on the GPU before inference | **1,020 → 500 MiB** archive size; all **192 banks** restored byte for byte |
+| **In-place FFN scales** | Reuse existing allocations when switching layouts in BLACKFURY Exact v1.0.6 | **713.2 MiB** of duplicate buffers avoided across **179 of 192 banks**; the other 13 retained their original layout |
+| **BF16 token embeddings** | Store each row packed and reconstruct it at lookup | **2,425 → 1,748 MiB** including the directory; all **248,320 rows** matched byte for byte |
 
-The **500 MiB** is the size of an archive. The **677 MiB** is memory saved on a separate tensor while the model runs. The FFN storage counters describe copies avoided inside the engine. Each figure has its own baseline.
+These are separate measurements. The first is archive size, the second counts duplicate allocations avoided rather than free VRAM, and the third measures the embedding table. Don't add them together.
 
-## Run the standalone archive
+## Quick start
+
+The v1.1.0 download provides prebuilt SM120a CUDA modules for use with the source and integration instructions. It is not a standalone inference engine and does not include model weights.
+
+### Run the standalone archive
 
 1. Obtain the pinned [NVIDIA Qwen3.8-27B NVFP4 checkpoint](https://huggingface.co/nvidia/Qwen3.8-27B-NVFP4/tree/482ca0f3832238542f8f5295dde86b5f22711d80).
 2. Build the archive and its bank index from your local checkpoint. [Encoder instructions](encoder/README.md)
