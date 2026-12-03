@@ -8,7 +8,9 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-RTX_5090-374151?style=for-the-badge)](#ffn-activation-time)
 [![License Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-374151?style=for-the-badge)](LICENSE)
 
-[Encoder](encoder/README.md) · [SHA-256 checksums](https://github.com/Maharajahu/ByteHinge/releases/download/v1.1.0/SHA256SUMS.txt) · [Raw benchmark data](results/qualification.json) · [Source provenance](PROVENANCE.md)
+[Release notes](https://github.com/Maharajahu/ByteHinge/releases/tag/v1.1.0) · [Download ZIP](https://github.com/Maharajahu/ByteHinge/releases/download/v1.1.0/bytehinge-v1.1.0-sm120a.zip) · [Build guide](cuda/README.md) · [Benchmark data](results/qualification.json)
+
+[Encoder](encoder/README.md) · [SHA-256 checksums](https://github.com/Maharajahu/ByteHinge/releases/download/v1.1.0/SHA256SUMS.txt) · [Source provenance](PROVENANCE.md)
 
 I built ByteHinge to fit more of NVIDIA's Qwen3.8-27B NVFP4 working data in GPU memory without changing the exact values the kernels consume. It packs FFN scales and BF16 token embeddings; it does not change the checkpoint's NVFP4 weight codes.
 
@@ -16,7 +18,7 @@ I built ByteHinge to fit more of NVIDIA's Qwen3.8-27B NVFP4 working data in GPU 
 
 | Use case | What changes | Result on Qwen3.8-27B NVFP4 |
 |---|---|---|
-| **Standalone FFN archive** | Pack scales for 64 layers and restore them on the GPU before inference | **1,020 → 500 MiB** archive size; all **192 banks** restored byte for byte |
+| **Standalone FFN archive** | Pack scales for 64 layers and restore them on the GPU before inference | **1,020 MiB raw → 500 MiB packed**; all **192 banks** restored byte for byte |
 | **In-place FFN scales** | Reuse existing allocations when switching layouts in BLACKFURY Exact v1.0.6 | **713.2 MiB** of duplicate buffers avoided across **179 of 192 banks**; the other 13 retained their original layout |
 | **BF16 token embeddings** | Store each row packed and reconstruct it at lookup | **2,425 → 1,748 MiB** including the directory; all **248,320 rows** matched byte for byte |
 
